@@ -1,7 +1,7 @@
 const _ = require('lodash');
-const fs = require('fs');
 const async = require('async');
 const elasticsearch = require('elasticsearch');
+const { HckFetchConnection } = require('./helpers/HckFetchConnection');
 const SchemaCreator = require('./SchemaCreator');
 const versions = require('../package.json').contributes.target.versions;
 
@@ -49,14 +49,7 @@ module.exports = {
 			cb('Invalid connection parameters');
 		}
 
-		if (connectionInfo.is_ssl) {
-			connectionParams.ssl = {
-				ca: fs.readFileSync(connectionInfo.ca),
-				rejectUnauthorized: connectionInfo.rejectUnauthorized,
-			};
-		}
-
-		_client = new elasticsearch.Client(connectionParams);
+		_client = new elasticsearch.Client({ ...connectionParams, connectionClass: HckFetchConnection });
 
 		cb(null, _client);
 	},
@@ -83,6 +76,8 @@ module.exports = {
 						this.disconnect(connectionInfo, logger, () => {});
 						if (error) {
 							logger.log('error', error, 'Test connection', connectionInfo.hiddenKeys);
+							// The message of the client's ConnectionFault is an Error, not a text
+							return cb({ message: String(error.message), stack: error.stack });
 						}
 						cb(!success);
 					},

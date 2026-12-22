@@ -3,7 +3,7 @@
     "version": "0.2.7",
     "author": "hackolade",
     "engines": {
-        "hackolade": "1.12.7",
+        "hackolade": "7.7.10",
         "hackoladePlugin": "1.0.0"
     },
     "contributes": {
@@ -26,6 +26,7 @@
     },
     "description": "Hackolade plugin for Elasticsearch 2.0 thru 6.8.  For version 7.0 and above requires a new plugin!",
     "dependencies": {
+        "@hackolade/fetch": "1.5.0",
         "async": "2.6.4",
         "elasticsearch": "16.1.1",
         "lodash": "4.18.1"
